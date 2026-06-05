@@ -22,4 +22,9 @@ class Folder(Base):
 
     owner = relationship("User", back_populates="folders")
     snippets = relationship("Snippet", back_populates="folder")
-    children = relationship("Folder", backref="parent", foreign_keys=[parent_id])
+    children = relationship(
+        "Folder", back_populates="parent", foreign_keys=[parent_id]
+    )
+    parent = relationship(
+        "Folder", back_populates="children", remote_side=[id]
+    )

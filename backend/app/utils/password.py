@@ -1,11 +1,17 @@
-from passlib.context import CryptContext
+import bcrypt
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# bcrypt only considers the first 72 bytes of the input and raises on longer
+# values, so truncate before hashing/verifying.
+_MAX_BYTES = 72
+
+
+def _to_truncated_bytes(password: str) -> bytes:
+    return password.encode("utf-8")[:_MAX_BYTES]
 
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(_to_truncated_bytes(password), bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+    return bcrypt.checkpw(_to_truncated_bytes(plain), hashed.encode("utf-8"))
